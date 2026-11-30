@@ -14,6 +14,8 @@ export default function AuthForm({ next, initialRole }: { next: string; initialR
   return (
     <div className="mx-auto max-w-md px-4 py-14">
       <div className="bg-white rounded-2xl border border-slate-200 p-8">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo-teks.svg" alt="HRD Recruitment" width={180} height={172} className="mx-auto mb-6" />
         <h1 className="text-2xl font-bold text-center">{mode === "masuk" ? "Selamat datang kembali" : "Buat akun baru"}</h1>
         {mode === "daftar" && (
           <div className="mt-6 grid grid-cols-2 bg-slate-100 rounded-xl p-1 text-sm font-medium">
