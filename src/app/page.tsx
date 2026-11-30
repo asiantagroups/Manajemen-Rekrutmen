@@ -18,11 +18,11 @@ export default async function Home() {
   const catCount = (name: string) => perCategory.find((c) => c.category === name)?._count ?? 0;
   return (
     <>
-      <section className="bg-gradient-to-br from-brand-700 via-brand-600 to-indigo-500 text-white">
+      <section className="bg-gradient-to-br from-brand-700 via-brand-600 to-emerald-500 text-white">
         <div className="mx-auto max-w-6xl px-4 py-20 md:py-28">
           <p className="inline-block px-3 py-1 rounded-full bg-white/15 text-sm mb-5">🚀 {totalJobs} lowongan aktif</p>
           <h1 className="text-4xl md:text-5xl font-extrabold leading-tight max-w-2xl">
-            Temukan pekerjaan impianmu, <span className="text-orange-300">lebih cepat.</span>
+            Temukan pekerjaan impianmu, <span className="text-amber-300">lebih cepat.</span>
           </h1>
           <p className="mt-4 text-lg text-white/80 max-w-xl">
             Lamar ke ribuan perusahaan terpercaya di Indonesia dengan satu profil. Gratis untuk pencari kerja.
@@ -130,7 +130,7 @@ export default async function Home() {
               Pasang lowongan dan jangkau ratusan ribu kandidat berkualitas. Kelola pelamar dalam satu dashboard.
             </p>
           </div>
-          <Link href="/rekruter" className="px-6 py-3 rounded-xl bg-accent font-semibold hover:opacity-90">
+          <Link href="/rekruter" className="px-6 py-3 rounded-xl bg-accent text-slate-900 font-semibold hover:opacity-90">
             Pasang Lowongan Gratis
           </Link>
         </div>

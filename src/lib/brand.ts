@@ -3,5 +3,5 @@ export const brand = {
   name: "HRD Recruitment",
   short: "HR",
   instagram: "https://www.instagram.com/hrdrecruitment/",
-  logo: null as string | null,
+  logo: "/logo.svg" as string | null,
 };

@@ -44,7 +44,7 @@ export default function Navbar({ user }: { user: NavUser }) {
     <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200">
       <nav className="mx-auto max-w-6xl px-4 h-16 flex items-center justify-between">
         <Link href={isEmployer ? "/rekruter" : "/"} aria-label="Beranda">
-          <BrandLogo subtitle={isEmployer ? "Perekrut" : undefined} />
+          <BrandLogo size={40} subtitle={isEmployer ? "Perekrut" : undefined} />
         </Link>
         <div className="hidden md:flex items-center gap-6 text-sm font-medium">
           {links.map((l) => (
