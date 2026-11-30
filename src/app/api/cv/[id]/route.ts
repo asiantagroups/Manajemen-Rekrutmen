@@ -1,7 +1,7 @@
-import { readFile } from "fs/promises";
 import path from "path";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { readCv } from "@/lib/cv-storage";
 
 const TYPES: Record<string, string> = {
   ".pdf": "application/pdf",
@@ -18,18 +18,16 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   const allowed = app.userId === user.id || (user.role === "EMPLOYER" && user.company?.id === app.job.companyId);
   if (!allowed) return new Response("Forbidden", { status: 403 });
 
-  try {
-    const file = await readFile(path.join(process.cwd(), "storage", "cv", path.basename(app.cvFile)));
-    if (user.role === "EMPLOYER" && app.status === "Terkirim")
-      await prisma.application.update({ where: { id: app.id }, data: { status: "Dilihat" } });
-    return new Response(new Uint8Array(file), {
-      headers: {
-        "Content-Type": TYPES[path.extname(app.cvFile)] ?? "application/octet-stream",
-        "Content-Disposition": `inline; filename="${encodeURIComponent(app.cvName)}"`,
-        "Cache-Control": "private, no-store",
-      },
-    });
-  } catch {
-    return new Response("File CV tidak ditemukan", { status: 404 });
-  }
+  const file = await readCv(app.cvFile);
+  if (!file) return new Response("File CV tidak ditemukan", { status: 404 });
+  if (user.role === "EMPLOYER" && app.status === "Terkirim")
+    await prisma.application.update({ where: { id: app.id }, data: { status: "Dilihat" } });
+  return new Response(new Uint8Array(file), {
+    headers: {
+      "Content-Type": TYPES[path.extname(app.cvName).toLowerCase()] ?? "application/octet-stream",
+      "Content-Disposition": `inline; filename*=UTF-8''${encodeURIComponent(app.cvName)}`,
+      "Cache-Control": "private, no-store",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
 }

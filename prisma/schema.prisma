@@ -3,9 +3,10 @@ generator client {
 }
 
 datasource db {
-  // Ganti ke "postgresql" untuk produksi
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  // Koneksi langsung (tanpa pooler) untuk migrasi. Di Neon/Vercel otomatis tersedia.
+  directUrl = env("DATABASE_URL_UNPOOLED")
 }
 
 model User {

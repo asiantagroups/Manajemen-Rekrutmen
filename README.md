@@ -1,7 +1,7 @@
 # Manajemen Rekrutmen — HRD Recruitment
 
 Platform web rekrutmen untuk pencari kerja dan perusahaan di Indonesia.
-Dibangun dengan **Next.js 15**, **TypeScript**, **Tailwind CSS**, **Prisma** (SQLite untuk development).
+Dibangun dengan **Next.js 15**, **TypeScript**, **Tailwind CSS**, **Prisma** + **PostgreSQL**, dan **Vercel Blob** untuk CV.
 
 ![Beranda](docs/screenshots/home.png)
 
@@ -22,15 +22,17 @@ Dibangun dengan **Next.js 15**, **TypeScript**, **Tailwind CSS**, **Prisma** (SQ
 - Lihat pelamar, baca surat lamaran, unduh CV, ubah status lamaran
 - Edit profil perusahaan (tampil di halaman publik)
 
-**Keamanan CV**: file CV disimpan di luar folder publik (`storage/cv`) dan hanya bisa diunduh oleh pelamar sendiri atau perekrut dari perusahaan pemilik lowongan.
+**Keamanan CV**: file CV disimpan secara private (Vercel Blob di produksi, folder `storage/cv` di lokal) dan hanya bisa diunduh oleh pelamar sendiri atau perekrut dari perusahaan pemilik lowongan.
 
 ## Menjalankan secara lokal
 
+Butuh PostgreSQL (lokal, Docker, atau database Neon gratis).
+
 ```bash
 npm install
-cp .env.example .env    # lalu isi AUTH_SECRET dengan string acak
-npm run db:push         # buat tabel database
-npm run db:seed         # isi data contoh
+cp .env.example .env    # isi DATABASE_URL, DATABASE_URL_UNPOOLED, AUTH_SECRET
+npm run db:migrate      # buat tabel database
+npm run db:seed         # isi data contoh + akun demo
 npm run dev
 ```
 
@@ -47,6 +49,7 @@ Buka http://localhost:3000
 ```
 prisma/
   schema.prisma       # model User, Company, Job, Application, SavedJob
+  migrations/         # migrasi PostgreSQL
   seed.ts             # data contoh
 src/
   app/
@@ -60,13 +63,23 @@ src/
   lib/
     auth.ts           # sesi & otorisasi
     db.ts             # Prisma client
+    cv-storage.ts     # simpan/baca CV (Vercel Blob atau disk lokal)
     jobs.ts           # query lowongan & perusahaan
 ```
 
-## Ke produksi
-- Ganti `provider = "sqlite"` menjadi `"postgresql"` di `prisma/schema.prisma` dan isi `DATABASE_URL` dengan PostgreSQL (mis. Supabase / Neon).
-- Upload CV saat ini disimpan di disk server. Untuk hosting serverless (mis. Vercel), pindahkan ke object storage (S3 / Supabase Storage / Cloudflare R2).
-- Set `AUTH_SECRET` yang kuat di environment produksi.
+## Deploy ke Vercel (gratis)
+
+1. **Import proyek**: di [vercel.com/new](https://vercel.com/new) pilih repo `Manajemen-Rekrutmen`, klik **Deploy** (deploy pertama boleh gagal karena database belum ada).
+2. **Database**: di proyek Vercel → tab **Storage** → **Create Database** → **Neon (Postgres)** → hubungkan ke proyek. `DATABASE_URL` & `DATABASE_URL_UNPOOLED` terisi otomatis.
+3. **Penyimpanan CV**: tab **Storage** → **Create** → **Blob** (pilih akses **Private** jika ada pilihan) → hubungkan ke proyek. `BLOB_READ_WRITE_TOKEN` terisi otomatis.
+4. **Environment Variables** (Settings → Environment Variables):
+   - `AUTH_SECRET` = string acak panjang (minimal 32 karakter)
+   - `SEED_DEMO` = `true` *(opsional, mengisi 12 lowongan contoh saat database kosong)*
+5. **Redeploy**: tab **Deployments** → titik tiga di deployment terakhir → **Redeploy**.
+
+Saat build, migrasi database berjalan otomatis (`prisma migrate deploy`). Akun demo **tidak** bisa dipakai login di produksi (sandinya acak).
+
+Setiap `git push` ke `main` akan otomatis men-deploy ulang.
 
 ## Screenshot
 | Dashboard perekrut | Kelola pelamar | Lamaran kandidat |

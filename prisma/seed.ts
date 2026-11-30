@@ -1,17 +1,27 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { randomBytes } from "crypto";
 import { companies, jobs } from "./seed-data";
 
 const prisma = new PrismaClient();
 
+// Mode default (lokal): reset database dan isi data contoh + akun demo (sandi: password123).
+// Mode --if-empty (dipakai saat build produksi): hanya jalan jika SEED_DEMO="true" DAN database masih kosong.
+// Di mode ini akun demo diberi sandi acak yang tidak dipublikasikan, supaya tidak bisa dipakai login.
+const ifEmpty = process.argv.includes("--if-empty");
+
 async function main() {
+  if (ifEmpty) {
+    if (process.env.SEED_DEMO !== "true") return console.log("Seed dilewati (SEED_DEMO bukan \"true\").");
+    if ((await prisma.company.count()) > 0) return console.log("Seed dilewati (database sudah berisi data).");
+  }
   await prisma.savedJob.deleteMany();
   await prisma.application.deleteMany();
   await prisma.job.deleteMany();
   await prisma.company.deleteMany();
   await prisma.user.deleteMany();
 
-  const passwordHash = await bcrypt.hash("password123", 10);
+  const passwordHash = await bcrypt.hash(ifEmpty ? randomBytes(24).toString("hex") : "password123", 10);
 
   const employer = await prisma.user.create({
     data: { name: "Rina Perekrut", email: "perekrut@demo.id", passwordHash, role: "EMPLOYER", phone: "081200000001" },

@@ -1,13 +1,11 @@
 "use server";
-import { randomUUID } from "crypto";
-import { mkdir, writeFile, unlink } from "fs/promises";
 import path from "path";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { deleteCv, saveCv } from "@/lib/cv-storage";
 
-const CV_DIR = path.join(process.cwd(), "storage", "cv");
 const MAX_CV = 5 * 1024 * 1024;
 const ALLOWED = { ".pdf": "application/pdf", ".doc": "application/msword", ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document" } as Record<string, string>;
 
@@ -41,9 +39,7 @@ export async function applyToJob(_: ApplyState, fd: FormData): Promise<ApplyStat
   const ext = path.extname(cv.name).toLowerCase();
   if (!ALLOWED[ext]) return { error: "Format CV harus PDF, DOC, atau DOCX" };
 
-  await mkdir(CV_DIR, { recursive: true });
-  const cvFile = `${randomUUID()}${ext}`;
-  await writeFile(path.join(CV_DIR, cvFile), Buffer.from(await cv.arrayBuffer()));
+  const cvFile = await saveCv(Buffer.from(await cv.arrayBuffer()), ext, ALLOWED[ext]);
 
   await prisma.application.create({
     data: { ...data, jobId, userId: user.id, cvFile, cvName: cv.name.slice(0, 200) },
@@ -61,7 +57,7 @@ export async function withdrawApplication(applicationId: string) {
   const app = await prisma.application.findUnique({ where: { id: applicationId } });
   if (!app || app.userId !== user.id) return;
   await prisma.application.delete({ where: { id: app.id } });
-  await unlink(path.join(CV_DIR, app.cvFile)).catch(() => {});
+  await deleteCv(app.cvFile);
   revalidatePath("/lamaran");
 }
 
