@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
-import { createSession, destroySession, type Role } from "@/lib/auth";
+import { createSession, destroySession, isAdminEmail, type Role } from "@/lib/auth";
 import { slugify } from "@/lib/data";
 
 export type FormState = { error?: string } | undefined;
@@ -30,7 +30,8 @@ export async function register(_: FormState, fd: FormData): Promise<FormState> {
   if (await prisma.user.findUnique({ where: { email } })) return { error: "Email sudah terdaftar. Silakan masuk." };
 
   const passwordHash = await bcrypt.hash(password, 10);
-  const user = await prisma.user.create({ data: { name, email, passwordHash, role } });
+  const finalRole = role === "CANDIDATE" && isAdminEmail(email) ? "ADMIN" : role;
+  const user = await prisma.user.create({ data: { name, email, passwordHash, role: finalRole } });
 
   if (role === "EMPLOYER") {
     let id = slugify(companyName!) || "perusahaan";
@@ -52,8 +53,8 @@ export async function register(_: FormState, fd: FormData): Promise<FormState> {
     });
   }
 
-  await createSession(user.id, role as Role);
-  redirect(safeNext(fd.get("next")) || (role === "EMPLOYER" ? "/rekruter" : "/lowongan"));
+  await createSession(user.id, finalRole as Role);
+  redirect(safeNext(fd.get("next")) || (finalRole === "ADMIN" ? "/admin" : finalRole === "EMPLOYER" ? "/rekruter" : "/lowongan"));
 }
 
 export async function login(_: FormState, fd: FormData): Promise<FormState> {
@@ -61,8 +62,14 @@ export async function login(_: FormState, fd: FormData): Promise<FormState> {
   const password = String(fd.get("password") ?? "");
   const user = await prisma.user.findUnique({ where: { email } });
   if (!user || !(await bcrypt.compare(password, user.passwordHash))) return { error: "Email atau kata sandi salah" };
-  await createSession(user.id, user.role as Role);
-  redirect(safeNext(fd.get("next")) || (user.role === "EMPLOYER" ? "/rekruter" : "/lowongan"));
+  if (user.blocked) return { error: "Akun ini diblokir. Hubungi admin HRD Recruitment." };
+  let role = user.role as Role;
+  if (role !== "ADMIN" && isAdminEmail(user.email) && role !== "EMPLOYER") {
+    await prisma.user.update({ where: { id: user.id }, data: { role: "ADMIN" } });
+    role = "ADMIN";
+  }
+  await createSession(user.id, role);
+  redirect(safeNext(fd.get("next")) || (role === "ADMIN" ? "/admin" : role === "EMPLOYER" ? "/rekruter" : "/lowongan"));
 }
 
 export async function logout() {

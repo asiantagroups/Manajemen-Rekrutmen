@@ -15,7 +15,8 @@ model User {
   email        String        @unique
   passwordHash String
   phone        String?
-  role         String        // "CANDIDATE" | "EMPLOYER"
+  role         String        // "CANDIDATE" | "EMPLOYER" | "ADMIN"
+  blocked      Boolean       @default(false)
   createdAt    DateTime      @default(now())
   // Profil kandidat
   headline     String        @default("")
@@ -83,6 +84,7 @@ model Company {
   color     String
   about     String
   benefits  String   // JSON array
+  verified  Boolean  @default(false)
   ownerId   String?  @unique
   owner     User?    @relation(fields: [ownerId], references: [id])
   jobs      Job[]

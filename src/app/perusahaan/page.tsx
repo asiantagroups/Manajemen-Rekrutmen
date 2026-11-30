@@ -17,7 +17,7 @@ export default async function CompaniesPage() {
             <div className="flex items-center gap-4">
               <CompanyLogo company={c} size={56} />
               <div>
-                <h2 className="font-semibold">{c.name}</h2>
+                <h2 className="font-semibold">{c.name}{c.verified && <span className="ml-1 text-brand-600" title="Terverifikasi">✓</span>}</h2>
                 <p className="text-sm text-slate-500">{c.industry} · {c.location}</p>
               </div>
             </div>

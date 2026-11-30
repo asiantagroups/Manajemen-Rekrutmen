@@ -24,6 +24,10 @@ async function main() {
 
   const passwordHash = await bcrypt.hash(ifEmpty ? randomBytes(24).toString("hex") : "password123", 10);
 
+  await prisma.user.create({
+    data: { name: "Admin HRD", email: "admin@demo.id", passwordHash, role: "ADMIN" },
+  });
+
   const employer = await prisma.user.create({
     data: { name: "Rina Perekrut", email: "perekrut@demo.id", passwordHash, role: "EMPLOYER", phone: "081200000001" },
   });
@@ -44,6 +48,7 @@ async function main() {
         ...c,
         benefits: JSON.stringify(c.benefits),
         ownerId: c.id === "nusantara-digital" ? employer.id : null,
+        verified: ["nusantara-digital", "bank-maju", "kopi-kita"].includes(c.id),
       },
     });
   }
@@ -61,7 +66,7 @@ async function main() {
     });
   }
 
-  console.log(`Seed selesai: ${companies.length} perusahaan, ${jobs.length} lowongan, 2 akun demo.`);
+  console.log(`Seed selesai: ${companies.length} perusahaan, ${jobs.length} lowongan, 3 akun demo.`);
 }
 
 main()

@@ -28,6 +28,7 @@ export interface CompanyView {
   color: string;
   about: string;
   benefits: string[];
+  verified: boolean;
 }
 
 export interface JobView {

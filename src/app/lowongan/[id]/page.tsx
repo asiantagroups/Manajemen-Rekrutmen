@@ -40,6 +40,7 @@ export default async function JobDetail({ params }: { params: Promise<{ id: stri
               <div>
                 <h1 className="text-2xl font-bold">{job.title}</h1>
                 <Link href={`/perusahaan/${company.id}`} className="text-brand-600 hover:underline">{company.name}</Link>
+                {company.verified && <span className="ml-2 text-xs font-semibold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700">✓ Terverifikasi</span>}
                 <p className="text-sm text-slate-500 mt-1">📍 {job.location} · {postedLabel(job.createdAt)} · {job.applicants} pelamar</p>
               </div>
             </div>

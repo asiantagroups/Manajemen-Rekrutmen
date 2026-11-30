@@ -23,10 +23,10 @@ export default function ApplyPanel({ job, companyName, user, applied, initiallyS
   const loginHref = `/masuk?next=${encodeURIComponent(`/lowongan/${job.id}`)}`;
   const input = "w-full border border-slate-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-brand-500";
 
-  if (user?.role === "EMPLOYER") {
+  if (user?.role === "EMPLOYER" || user?.role === "ADMIN") {
     return (
       <div className="bg-white rounded-2xl border border-slate-200 p-5 text-sm text-slate-500">
-        Kamu masuk sebagai perekrut. Gunakan akun pencari kerja untuk melamar.
+        Kamu masuk sebagai {user.role === "ADMIN" ? "admin" : "perekrut"}. Gunakan akun pencari kerja untuk melamar.
       </div>
     );
   }

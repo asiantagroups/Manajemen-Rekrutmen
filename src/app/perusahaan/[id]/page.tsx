@@ -16,7 +16,10 @@ export default async function CompanyDetail({ params }: { params: Promise<{ id: 
         <div className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col sm:flex-row gap-5 sm:items-center">
           <div className="ring-4 ring-white rounded-xl w-fit"><CompanyLogo company={company} size={88} /></div>
           <div className="flex-1">
-            <h1 className="text-2xl font-bold">{company.name}</h1>
+            <h1 className="text-2xl font-bold flex items-center gap-2">
+              {company.name}
+              {company.verified && <span className="text-xs font-semibold px-2 py-1 rounded-full bg-brand-50 text-brand-700">✓ Terverifikasi</span>}
+            </h1>
             <p className="text-slate-500">{company.industry} · {company.size} · 📍 {company.location}</p>
             {company.website && <p className="text-sm text-brand-600 mt-1">🌐 {company.website}</p>}
           </div>

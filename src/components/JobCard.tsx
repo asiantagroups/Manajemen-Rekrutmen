@@ -12,7 +12,10 @@ export default function JobCard({ job }: { job: JobView }) {
         <CompanyLogo company={job.company} />
         <div className="min-w-0 flex-1">
           <h3 className="font-semibold text-slate-900 group-hover:text-brand-600 truncate">{job.title}</h3>
-          <p className="text-sm text-slate-500 truncate">{job.company.name}</p>
+          <p className="text-sm text-slate-500 truncate">
+            {job.company.name}
+            {job.company.verified && <span className="ml-1 text-brand-600" title="Perusahaan terverifikasi">✓</span>}
+          </p>
         </div>
       </div>
       <p className={`mt-4 text-sm font-semibold ${job.showSalary ? "text-emerald-600" : "text-slate-400"}`}>{salaryLabel(job)}</p>

@@ -29,6 +29,13 @@ Dibangun dengan **Next.js 15**, **TypeScript**, **Tailwind CSS**, **Prisma** + *
 - Notifikasi saat ada pelamar baru
 - Edit profil perusahaan (tampil di halaman publik)
 
+**Admin** (`/admin`)
+- Ringkasan: jumlah pengguna, perusahaan, lowongan, lamaran, statistik 7 hari, status lamaran
+- Pengguna: cari, filter peran, blokir/buka blokir (sesi langsung putus), hapus akun beserta datanya
+- Perusahaan: verifikasi (lencana ✓ di halaman publik), cabut verifikasi
+- Lowongan: tutup/buka, hapus lowongan yang melanggar (perekrut diberi notifikasi)
+- Admin ditentukan lewat env `ADMIN_EMAILS`: akun dengan email tersebut otomatis menjadi admin saat daftar/masuk
+
 **Keamanan CV**: file CV disimpan secara private (Vercel Blob di produksi, folder `storage/cv` di lokal) dan hanya bisa diunduh oleh pelamar sendiri atau perekrut dari perusahaan pemilik lowongan.
 
 ## Menjalankan secara lokal
@@ -50,6 +57,7 @@ Buka http://localhost:3000
 |---|---|---|
 | Kandidat | kandidat@demo.id | password123 |
 | Perekrut (Nusantara Digital) | perekrut@demo.id | password123 |
+| Admin | admin@demo.id | password123 |
 
 ## Struktur
 
@@ -81,12 +89,20 @@ src/
 3. **Penyimpanan CV**: tab **Storage** → **Create** → **Blob** (pilih akses **Private** jika ada pilihan) → hubungkan ke proyek. `BLOB_READ_WRITE_TOKEN` terisi otomatis.
 4. **Environment Variables** (Settings → Environment Variables):
    - `AUTH_SECRET` = string acak panjang (minimal 32 karakter)
+   - `ADMIN_EMAILS` = email pemilik, mis. `nama@gmail.com` (daftar akun dengan email ini → otomatis admin)
    - `SEED_DEMO` = `true` *(opsional, mengisi 12 lowongan contoh saat database kosong)*
 5. **Redeploy**: tab **Deployments** → titik tiga di deployment terakhir → **Redeploy**.
 
 Saat build, migrasi database berjalan otomatis (`prisma migrate deploy`). Akun demo **tidak** bisa dipakai login di produksi (sandinya acak).
 
 Setiap `git push` ke `main` akan otomatis men-deploy ulang.
+
+### Domain sendiri (mis. hrdrekrutment.id di Hostinger)
+1. Pastikan domain sudah **aktif** (domain .id wajib verifikasi dokumen PANDI di Hostinger).
+2. Vercel → proyek → **Settings → Domains** → tambahkan `hrdrekrutment.id` dan `www.hrdrekrutment.id`.
+3. Hostinger → **Domain → DNS / Nameservers** → isi record persis seperti yang ditampilkan Vercel
+   (biasanya `A @ → 76.76.21.21` dan `CNAME www → cname.vercel-dns.com`). Hapus record A/CNAME lama yang bentrok.
+4. Tunggu propagasi DNS (beberapa menit – 24 jam). Sertifikat HTTPS dibuat otomatis oleh Vercel.
 
 ## Screenshot
 | Dashboard perekrut | Pipeline kanban | Detail pelamar |

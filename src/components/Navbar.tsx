@@ -11,7 +11,13 @@ export default function Navbar({ user, unread = 0 }: { user: NavUser; unread?: n
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const isEmployer = user?.role === "EMPLOYER";
-  const links = isEmployer
+  const isAdmin = user?.role === "ADMIN";
+  const links = isAdmin
+    ? [
+        { href: "/admin", label: "Panel Admin" },
+        { href: "/lowongan", label: "Lihat Situs" },
+      ]
+    : isEmployer
     ? [
         { href: "/rekruter", label: "Dashboard" },
         { href: "/rekruter/lowongan/baru", label: "Pasang Lowongan" },
@@ -24,6 +30,7 @@ export default function Navbar({ user, unread = 0 }: { user: NavUser; unread?: n
         ...(user ? [{ href: "/profil", label: "Profil" }] : []),
       ];
   const active = (href: string) => (href === "/rekruter" ? path === href : path.startsWith(href));
+  const home = isAdmin ? "/admin" : isEmployer ? "/rekruter" : "/";
 
   const right = user ? (
     <>
@@ -54,8 +61,8 @@ export default function Navbar({ user, unread = 0 }: { user: NavUser; unread?: n
   return (
     <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200">
       <nav className="mx-auto max-w-6xl px-4 h-16 flex items-center justify-between">
-        <Link href={isEmployer ? "/rekruter" : "/"} aria-label="Beranda">
-          <BrandLogo size={40} subtitle={isEmployer ? "Perekrut" : undefined} />
+        <Link href={home} aria-label="Beranda">
+          <BrandLogo size={40} subtitle={isAdmin ? "Admin" : isEmployer ? "Perekrut" : undefined} />
         </Link>
         <div className="hidden md:flex items-center gap-6 text-sm font-medium">
           {links.map((l) => (

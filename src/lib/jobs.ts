@@ -23,6 +23,7 @@ export function toCompanyView(c: Company): CompanyView {
     color: c.color,
     about: c.about,
     benefits: arr(c.benefits),
+    verified: c.verified,
   };
 }
 

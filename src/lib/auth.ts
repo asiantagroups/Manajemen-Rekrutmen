@@ -13,7 +13,12 @@ function secret() {
   return new TextEncoder().encode(s);
 }
 
-export type Role = "CANDIDATE" | "EMPLOYER";
+export type Role = "CANDIDATE" | "EMPLOYER" | "ADMIN";
+
+/** Email yang otomatis dijadikan admin saat masuk/daftar (env ADMIN_EMAILS, dipisah koma). */
+export function isAdminEmail(email: string) {
+  return (process.env.ADMIN_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean).includes(email.toLowerCase());
+}
 
 export async function createSession(userId: string, role: Role) {
   const token = await new SignJWT({ role })
@@ -41,10 +46,12 @@ export async function getCurrentUser() {
   try {
     const { payload } = await jwtVerify(token, secret());
     if (!payload.sub) return null;
-    return await prisma.user.findUnique({
+    const user = await prisma.user.findUnique({
       where: { id: payload.sub },
-      select: { id: true, name: true, email: true, phone: true, role: true, company: { select: { id: true, name: true } } },
+      select: { id: true, name: true, email: true, phone: true, role: true, blocked: true, company: { select: { id: true, name: true } } },
     });
+    // Akun yang diblokir admin langsung kehilangan akses.
+    return user && !user.blocked ? user : null;
   } catch {
     return null;
   }
@@ -55,6 +62,6 @@ export type CurrentUser = NonNullable<Awaited<ReturnType<typeof getCurrentUser>>
 export async function requireUser(role?: Role, next?: string) {
   const user = await getCurrentUser();
   if (!user) redirect(`/masuk${next ? `?next=${encodeURIComponent(next)}` : ""}`);
-  if (role && user.role !== role) redirect(role === "EMPLOYER" ? "/rekruter" : "/");
+  if (role && user.role !== role) redirect(user.role === "ADMIN" ? "/admin" : user.role === "EMPLOYER" ? "/rekruter" : "/");
   return user;
 }
