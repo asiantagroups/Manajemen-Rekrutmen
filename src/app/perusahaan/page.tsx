@@ -1,10 +1,12 @@
 import Link from "next/link";
 import CompanyLogo from "@/components/CompanyLogo";
-import { companies, jobs } from "@/lib/data";
+import { listCompanies } from "@/lib/jobs";
 
 export const metadata = { title: "Perusahaan — Rekrutin" };
+export const dynamic = "force-dynamic";
 
-export default function CompaniesPage() {
+export default async function CompaniesPage() {
+  const companies = await listCompanies();
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
       <h1 className="text-3xl font-bold">Jelajahi perusahaan</h1>
@@ -19,10 +21,10 @@ export default function CompaniesPage() {
                 <p className="text-sm text-slate-500">{c.industry} · {c.location}</p>
               </div>
             </div>
-            <p className="mt-4 text-sm text-slate-600 line-clamp-2">{c.about}</p>
+            <p className="mt-4 text-sm text-slate-600 line-clamp-2">{c.about || "Belum ada deskripsi."}</p>
             <div className="mt-4 flex justify-between text-sm">
               <span className="text-slate-500">{c.size}</span>
-              <span className="font-semibold text-brand-600">{jobs.filter((j) => j.companyId === c.id).length} lowongan</span>
+              <span className="font-semibold text-brand-600">{c.openJobs} lowongan</span>
             </div>
           </Link>
         ))}

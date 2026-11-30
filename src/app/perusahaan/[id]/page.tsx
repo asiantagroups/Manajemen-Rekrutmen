@@ -1,16 +1,14 @@
 import { notFound } from "next/navigation";
 import CompanyLogo from "@/components/CompanyLogo";
 import JobCard from "@/components/JobCard";
-import { companies, getCompany, jobs } from "@/lib/data";
+import { getCompanyView, listJobs } from "@/lib/jobs";
 
-export function generateStaticParams() {
-  return companies.map((c) => ({ id: c.id }));
-}
+export const dynamic = "force-dynamic";
 
 export default async function CompanyDetail({ params }: { params: Promise<{ id: string }> }) {
-  const company = getCompany((await params).id);
+  const company = await getCompanyView((await params).id);
   if (!company) notFound();
-  const list = jobs.filter((j) => j.companyId === company.id);
+  const list = await listJobs({ companyId: company.id });
   return (
     <div>
       <div className="h-40" style={{ background: `linear-gradient(135deg, ${company.color}, #0f172a)` }} />
@@ -20,13 +18,13 @@ export default async function CompanyDetail({ params }: { params: Promise<{ id: 
           <div className="flex-1">
             <h1 className="text-2xl font-bold">{company.name}</h1>
             <p className="text-slate-500">{company.industry} · {company.size} · 📍 {company.location}</p>
-            <p className="text-sm text-brand-600 mt-1">🌐 {company.website}</p>
+            {company.website && <p className="text-sm text-brand-600 mt-1">🌐 {company.website}</p>}
           </div>
         </div>
         <div className="mt-6 grid lg:grid-cols-[1fr_320px] gap-6">
           <div className="bg-white rounded-2xl border border-slate-200 p-6">
             <h2 className="font-bold text-lg">Tentang kami</h2>
-            <p className="mt-2 text-slate-600">{company.about}</p>
+            <p className="mt-2 text-slate-600 whitespace-pre-line">{company.about || "Belum ada deskripsi."}</p>
           </div>
           <div className="bg-white rounded-2xl border border-slate-200 p-6">
             <h2 className="font-bold text-lg">Benefit</h2>

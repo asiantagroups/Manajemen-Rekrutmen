@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import SearchBar from "@/components/SearchBar";
 import JobCard from "@/components/JobCard";
-import { categories, getCompany, jobs, jobTypes, levels, workModes } from "@/lib/data";
+import { categories, jobTypes, levels, workModes, type JobView } from "@/lib/data";
 
 type Sort = "terbaru" | "gaji";
 
@@ -11,7 +11,7 @@ function toggle<T>(arr: T[], v: T) {
   return arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v];
 }
 
-export default function JobsExplorer() {
+export default function JobsExplorer({ jobs }: { jobs: JobView[] }) {
   const params = useSearchParams();
   const q = params.get("q") ?? "";
   const lokasi = params.get("lokasi") ?? "";
@@ -26,8 +26,7 @@ export default function JobsExplorer() {
   const results = useMemo(() => {
     const ql = q.toLowerCase();
     const r = jobs.filter((j) => {
-      const c = getCompany(j.companyId)!;
-      if (ql && ![j.title, c.name, j.category, ...j.skills].some((s) => s.toLowerCase().includes(ql))) return false;
+      if (ql && ![j.title, j.company.name, j.category, ...j.skills].some((s) => s.toLowerCase().includes(ql))) return false;
       if (lokasi && j.location !== lokasi && !(lokasi === "Remote" && j.mode === "Remote")) return false;
       if (cats.length && !cats.includes(j.category)) return false;
       if (types.length && !types.includes(j.type)) return false;
@@ -36,8 +35,8 @@ export default function JobsExplorer() {
       if (minSalary && j.salaryMax < minSalary) return false;
       return true;
     });
-    return r.sort((a, b) => (sort === "gaji" ? b.salaryMax - a.salaryMax : a.postedDaysAgo - b.postedDaysAgo));
-  }, [q, lokasi, cats, types, modes, lvls, minSalary, sort]);
+    return r.sort((a, b) => (sort === "gaji" ? b.salaryMax - a.salaryMax : b.createdAt.localeCompare(a.createdAt)));
+  }, [jobs, q, lokasi, cats, types, modes, lvls, minSalary, sort]);
 
   const reset = () => {
     setCats([]);

@@ -1,10 +1,9 @@
-import type { Company } from "@/lib/data";
-
-export default function CompanyLogo({ company, size = 48 }: { company: Company; size?: number }) {
+export default function CompanyLogo({ company, size = 48 }: { company: { name: string; color: string }; size?: number }) {
   const initials = company.name
     .split(" ")
+    .filter(Boolean)
     .slice(0, 2)
-    .map((w) => w[0])
+    .map((w) => w[0].toUpperCase())
     .join("");
   return (
     <div

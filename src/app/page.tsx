@@ -2,15 +2,25 @@ import Link from "next/link";
 import SearchBar from "@/components/SearchBar";
 import JobCard from "@/components/JobCard";
 import CompanyLogo from "@/components/CompanyLogo";
-import { categories, companies, jobs } from "@/lib/data";
+import { categories } from "@/lib/data";
+import { prisma } from "@/lib/db";
+import { listCompanies, listJobs } from "@/lib/jobs";
 
-export default function Home() {
-  const latest = [...jobs].sort((a, b) => a.postedDaysAgo - b.postedDaysAgo).slice(0, 6);
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const [latest, companies, totalJobs, perCategory] = await Promise.all([
+    listJobs({}, 6),
+    listCompanies(),
+    prisma.job.count({ where: { status: "OPEN" } }),
+    prisma.job.groupBy({ by: ["category"], where: { status: "OPEN" }, _count: true }),
+  ]);
+  const catCount = (name: string) => perCategory.find((c) => c.category === name)?._count ?? 0;
   return (
     <>
       <section className="bg-gradient-to-br from-brand-700 via-brand-600 to-indigo-500 text-white">
         <div className="mx-auto max-w-6xl px-4 py-20 md:py-28">
-          <p className="inline-block px-3 py-1 rounded-full bg-white/15 text-sm mb-5">🚀 {jobs.length * 120}+ lowongan aktif</p>
+          <p className="inline-block px-3 py-1 rounded-full bg-white/15 text-sm mb-5">🚀 {totalJobs} lowongan aktif</p>
           <h1 className="text-4xl md:text-5xl font-extrabold leading-tight max-w-2xl">
             Temukan pekerjaan impianmu, <span className="text-orange-300">lebih cepat.</span>
           </h1>
@@ -58,7 +68,7 @@ export default function Home() {
             >
               <div className="text-3xl">{c.icon}</div>
               <div className="mt-3 font-semibold">{c.name}</div>
-              <div className="text-sm text-slate-500">{jobs.filter((j) => j.category === c.name).length} lowongan</div>
+              <div className="text-sm text-slate-500">{catCount(c.name)} lowongan</div>
             </Link>
           ))}
         </div>
@@ -81,7 +91,7 @@ export default function Home() {
       <section className="mx-auto max-w-6xl px-4 mt-16">
         <h2 className="text-2xl font-bold">Perusahaan yang sedang merekrut</h2>
         <div className="mt-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-          {companies.map((c) => (
+          {companies.slice(0, 6).map((c) => (
             <Link
               key={c.id}
               href={`/perusahaan/${c.id}`}
@@ -89,7 +99,7 @@ export default function Home() {
             >
               <CompanyLogo company={c} size={56} />
               <div className="mt-3 font-semibold text-sm">{c.name}</div>
-              <div className="text-xs text-slate-500">{jobs.filter((j) => j.companyId === c.id).length} lowongan</div>
+              <div className="text-xs text-slate-500">{c.openJobs} lowongan</div>
             </Link>
           ))}
         </div>

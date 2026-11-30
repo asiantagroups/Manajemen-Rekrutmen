@@ -1,12 +1,15 @@
 import { Suspense } from "react";
 import JobsExplorer from "./JobsExplorer";
+import { listJobs } from "@/lib/jobs";
 
 export const metadata = { title: "Cari Lowongan — Rekrutin" };
+export const dynamic = "force-dynamic";
 
-export default function LowonganPage() {
+export default async function LowonganPage() {
+  const jobs = await listJobs();
   return (
     <Suspense>
-      <JobsExplorer />
+      <JobsExplorer jobs={jobs} />
     </Suspense>
   );
 }

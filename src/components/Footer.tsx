@@ -22,8 +22,8 @@ export default function Footer() {
         <div>
           <h4 className="font-semibold text-white mb-3">Perekrut</h4>
           <ul className="space-y-2">
-            <li><Link href="/rekruter" className="hover:text-white">Pasang Lowongan</Link></li>
-            <li><Link href="/masuk" className="hover:text-white">Masuk Perekrut</Link></li>
+            <li><Link href="/rekruter/lowongan/baru" className="hover:text-white">Pasang Lowongan</Link></li>
+            <li><Link href="/masuk?peran=perekrut" className="hover:text-white">Daftar Perekrut</Link></li>
           </ul>
         </div>
         <div>

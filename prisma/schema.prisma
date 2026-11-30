@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  // Ganti ke "postgresql" untuk produksi
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  passwordHash String
+  phone        String?
+  role         String        // "CANDIDATE" | "EMPLOYER"
+  createdAt    DateTime      @default(now())
+  company      Company?
+  applications Application[]
+  savedJobs    SavedJob[]
+}
+
+model Company {
+  id        String   @id // slug
+  name      String
+  industry  String
+  size      String
+  location  String
+  website   String
+  color     String
+  about     String
+  benefits  String   // JSON array
+  ownerId   String?  @unique
+  owner     User?    @relation(fields: [ownerId], references: [id])
+  jobs      Job[]
+  createdAt DateTime @default(now())
+}
+
+model Job {
+  id               String        @id @default(cuid())
+  title            String
+  companyId        String
+  company          Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  category         String
+  location         String
+  type             String
+  mode             String
+  level            String
+  salaryMin        Int
+  salaryMax        Int
+  showSalary       Boolean       @default(true)
+  skills           String        // JSON array
+  description      String
+  responsibilities String        // JSON array
+  requirements     String        // JSON array
+  education        String
+  experience       String
+  status           String        @default("OPEN") // "OPEN" | "CLOSED"
+  createdAt        DateTime      @default(now())
+  applications     Application[]
+  savedBy          SavedJob[]
+
+  @@index([companyId])
+  @@index([category])
+}
+
+model Application {
+  id          String   @id @default(cuid())
+  jobId       String
+  job         Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  email       String
+  phone       String
+  cvFile      String   // nama file di storage/cv
+  cvName      String   // nama file asli
+  coverLetter String   @default("")
+  status      String   @default("Terkirim") // Terkirim | Dilihat | Interview | Diterima | Ditolak
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([jobId, userId])
+}
+
+model SavedJob {
+  userId    String
+  jobId     String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, jobId])
+}
