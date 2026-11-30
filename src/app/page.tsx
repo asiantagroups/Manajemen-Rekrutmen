@@ -1,103 +1,130 @@
-import Image from "next/image";
+import Link from "next/link";
+import SearchBar from "@/components/SearchBar";
+import JobCard from "@/components/JobCard";
+import CompanyLogo from "@/components/CompanyLogo";
+import { categories, companies, jobs } from "@/lib/data";
 
 export default function Home() {
+  const latest = [...jobs].sort((a, b) => a.postedDaysAgo - b.postedDaysAgo).slice(0, 6);
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    <>
+      <section className="bg-gradient-to-br from-brand-700 via-brand-600 to-indigo-500 text-white">
+        <div className="mx-auto max-w-6xl px-4 py-20 md:py-28">
+          <p className="inline-block px-3 py-1 rounded-full bg-white/15 text-sm mb-5">🚀 {jobs.length * 120}+ lowongan aktif</p>
+          <h1 className="text-4xl md:text-5xl font-extrabold leading-tight max-w-2xl">
+            Temukan pekerjaan impianmu, <span className="text-orange-300">lebih cepat.</span>
+          </h1>
+          <p className="mt-4 text-lg text-white/80 max-w-xl">
+            Lamar ke ribuan perusahaan terpercaya di Indonesia dengan satu profil. Gratis untuk pencari kerja.
+          </p>
+          <div className="mt-8 max-w-3xl">
+            <SearchBar />
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2 text-sm text-white/80">
+            Populer:
+            {["Frontend Developer", "Marketing", "Barista", "Akuntan", "Remote"].map((t) => (
+              <Link key={t} href={`/lowongan?q=${encodeURIComponent(t)}`} className="underline underline-offset-2 hover:text-white">
+                {t}
+              </Link>
+            ))}
+          </div>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 -mt-8 relative">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 text-center">
+          {[
+            ["10rb+", "Lowongan"],
+            ["2.500+", "Perusahaan"],
+            ["500rb+", "Pencari Kerja"],
+            ["7 hari", "Rata-rata waktu respons"],
+          ].map(([n, l]) => (
+            <div key={l}>
+              <div className="text-2xl font-bold text-brand-600">{n}</div>
+              <div className="text-sm text-slate-500">{l}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 mt-16">
+        <h2 className="text-2xl font-bold">Jelajahi berdasarkan kategori</h2>
+        <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
+          {categories.map((c) => (
+            <Link
+              key={c.name}
+              href={`/lowongan?kategori=${encodeURIComponent(c.name)}`}
+              className="bg-white rounded-2xl border border-slate-200 p-5 hover:border-brand-500 hover:shadow-sm transition"
+            >
+              <div className="text-3xl">{c.icon}</div>
+              <div className="mt-3 font-semibold">{c.name}</div>
+              <div className="text-sm text-slate-500">{jobs.filter((j) => j.category === c.name).length} lowongan</div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 mt-16">
+        <div className="flex items-end justify-between">
+          <h2 className="text-2xl font-bold">Lowongan terbaru</h2>
+          <Link href="/lowongan" className="text-sm font-semibold text-brand-600 hover:underline">
+            Lihat semua →
+          </Link>
+        </div>
+        <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {latest.map((j) => (
+            <JobCard key={j.id} job={j} />
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 mt-16">
+        <h2 className="text-2xl font-bold">Perusahaan yang sedang merekrut</h2>
+        <div className="mt-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          {companies.map((c) => (
+            <Link
+              key={c.id}
+              href={`/perusahaan/${c.id}`}
+              className="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col items-center text-center hover:border-brand-500 transition"
+            >
+              <CompanyLogo company={c} size={56} />
+              <div className="mt-3 font-semibold text-sm">{c.name}</div>
+              <div className="text-xs text-slate-500">{jobs.filter((j) => j.companyId === c.id).length} lowongan</div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 mt-16">
+        <h2 className="text-2xl font-bold text-center">Cara kerja Rekrutin</h2>
+        <div className="mt-8 grid md:grid-cols-3 gap-6">
+          {[
+            ["1", "Buat profil", "Lengkapi profil dan unggah CV sekali saja."],
+            ["2", "Lamar dengan mudah", "Lamar ke banyak lowongan hanya dengan satu klik."],
+            ["3", "Pantau status", "Lihat perkembangan lamaranmu secara real-time."],
+          ].map(([n, t, d]) => (
+            <div key={n} className="bg-white rounded-2xl border border-slate-200 p-6">
+              <div className="w-10 h-10 rounded-full bg-brand-100 text-brand-700 grid place-items-center font-bold">{n}</div>
+              <h3 className="mt-4 font-semibold text-lg">{t}</h3>
+              <p className="mt-1 text-slate-500">{d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 mt-16">
+        <div className="rounded-3xl bg-slate-900 text-white p-10 md:p-14 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div>
+            <h2 className="text-3xl font-bold">Sedang mencari talenta?</h2>
+            <p className="mt-2 text-slate-300 max-w-lg">
+              Pasang lowongan dan jangkau ratusan ribu kandidat berkualitas. Kelola pelamar dalam satu dashboard.
+            </p>
+          </div>
+          <Link href="/rekruter" className="px-6 py-3 rounded-xl bg-accent font-semibold hover:opacity-90">
+            Pasang Lowongan Gratis
+          </Link>
+        </div>
+      </section>
+    </>
   );
 }
