@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { logout } from "@/app/actions/auth";
+import BrandLogo from "./BrandLogo";
 
 type NavUser = { name: string; role: string } | null;
 
@@ -42,10 +43,8 @@ export default function Navbar({ user }: { user: NavUser }) {
   return (
     <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200">
       <nav className="mx-auto max-w-6xl px-4 h-16 flex items-center justify-between">
-        <Link href={isEmployer ? "/rekruter" : "/"} className="flex items-center gap-2 font-bold text-xl text-slate-900">
-          <span className="grid place-items-center w-8 h-8 rounded-lg bg-brand-600 text-white text-sm">R</span>
-          Rekrutin
-          {isEmployer && <span className="text-xs font-semibold text-orange-500 ml-1">Perekrut</span>}
+        <Link href={isEmployer ? "/rekruter" : "/"} aria-label="Beranda">
+          <BrandLogo subtitle={isEmployer ? "Perekrut" : undefined} />
         </Link>
         <div className="hidden md:flex items-center gap-6 text-sm font-medium">
           {links.map((l) => (

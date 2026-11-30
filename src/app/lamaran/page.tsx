@@ -7,7 +7,7 @@ import { requireUser } from "@/lib/auth";
 import { toJobView } from "@/lib/jobs";
 import WithdrawButton from "./WithdrawButton";
 
-export const metadata = { title: "Lamaran Saya — Rekrutin" };
+export const metadata = { title: "Lamaran Saya — HRD Recruitment" };
 const steps = ["Terkirim", "Dilihat", "Interview", "Diterima"];
 
 export default async function LamaranPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {

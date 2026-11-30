@@ -3,7 +3,7 @@ import { requireUser } from "@/lib/auth";
 import { getCompanyView } from "@/lib/jobs";
 import CompanyForm from "./CompanyForm";
 
-export const metadata = { title: "Profil Perusahaan — Rekrutin" };
+export const metadata = { title: "Profil Perusahaan — HRD Recruitment" };
 
 export default async function CompanyProfilePage() {
   const user = await requireUser("EMPLOYER", "/rekruter/perusahaan");

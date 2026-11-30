@@ -5,7 +5,7 @@ import { requireUser } from "@/lib/auth";
 import { applicationStatuses, formatDate } from "@/lib/data";
 import { JobStatusToggle, StatusSelect } from "./Controls";
 
-export const metadata = { title: "Kelola Lowongan — Rekrutin" };
+export const metadata = { title: "Kelola Lowongan — HRD Recruitment" };
 
 export default async function ManageJob({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ status?: string }> }) {
   const { id } = await params;

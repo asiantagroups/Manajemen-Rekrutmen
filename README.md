@@ -1,4 +1,4 @@
-# Manajemen Rekrutmen (Rekrutin)
+# Manajemen Rekrutmen — HRD Recruitment
 
 Platform web rekrutmen untuk pencari kerja dan perusahaan di Indonesia.
 Dibangun dengan **Next.js 15**, **TypeScript**, **Tailwind CSS**, **Prisma** (SQLite untuk development).

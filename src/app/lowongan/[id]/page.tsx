@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const job = await getJobView((await params).id);
-  return { title: job ? `${job.title} — Rekrutin` : "Lowongan — Rekrutin" };
+  return { title: job ? `${job.title} — HRD Recruitment` : "Lowongan — HRD Recruitment" };
 }
 
 export default async function JobDetail({ params }: { params: Promise<{ id: string }> }) {

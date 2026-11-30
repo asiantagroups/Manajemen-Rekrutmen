@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import { getCurrentUser } from "@/lib/auth";
 
 export const metadata: Metadata = {
-  title: "Rekrutin — Temukan Pekerjaan Impianmu",
+  title: "HRD Recruitment — Temukan Pekerjaan Impianmu",
   description: "Platform rekrutmen untuk pencari kerja dan perusahaan di Indonesia.",
 };
 

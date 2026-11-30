@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { SignJWT, jwtVerify } from "jose";
 import { prisma } from "./db";
 
-const COOKIE = "rekrutin_session";
+const COOKIE = "hrd_session";
 const MAX_AGE = 60 * 60 * 24 * 7; // 7 hari
 
 function secret() {

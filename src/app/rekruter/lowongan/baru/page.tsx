@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import JobForm from "./JobForm";
 
-export const metadata = { title: "Pasang Lowongan — Rekrutin" };
+export const metadata = { title: "Pasang Lowongan — HRD Recruitment" };
 
 export default async function NewJobPage() {
   const user = await requireUser("EMPLOYER", "/rekruter/lowongan/baru");

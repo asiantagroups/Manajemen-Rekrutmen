@@ -2,7 +2,7 @@ import Link from "next/link";
 import CompanyLogo from "@/components/CompanyLogo";
 import { listCompanies } from "@/lib/jobs";
 
-export const metadata = { title: "Perusahaan — Rekrutin" };
+export const metadata = { title: "Perusahaan — HRD Recruitment" };
 export const dynamic = "force-dynamic";
 
 export default async function CompaniesPage() {

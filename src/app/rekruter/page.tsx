@@ -3,7 +3,7 @@ import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { formatDate } from "@/lib/data";
 
-export const metadata = { title: "Perekrut — Rekrutin" };
+export const metadata = { title: "Perekrut — HRD Recruitment" };
 export const dynamic = "force-dynamic";
 
 export default async function RekruterPage() {
@@ -92,7 +92,7 @@ function Landing() {
     <section className="bg-slate-900 text-white">
       <div className="mx-auto max-w-6xl px-4 py-20 grid md:grid-cols-2 gap-10 items-center">
         <div>
-          <p className="text-orange-300 font-semibold">Rekrutin untuk Perekrut</p>
+          <p className="text-orange-300 font-semibold">HRD Recruitment untuk Perekrut</p>
           <h1 className="mt-2 text-4xl font-extrabold leading-tight">Rekrut talenta terbaik, lebih cepat & hemat.</h1>
           <p className="mt-4 text-slate-300">Pasang lowongan, saring kandidat, dan kelola proses rekrutmen dalam satu dashboard.</p>
           <div className="mt-6 flex gap-3">

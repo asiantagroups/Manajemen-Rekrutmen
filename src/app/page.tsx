@@ -106,7 +106,7 @@ export default async function Home() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 mt-16">
-        <h2 className="text-2xl font-bold text-center">Cara kerja Rekrutin</h2>
+        <h2 className="text-2xl font-bold text-center">Cara kerja HRD Recruitment</h2>
         <div className="mt-8 grid md:grid-cols-3 gap-6">
           {[
             ["1", "Buat profil", "Lengkapi profil dan unggah CV sekali saja."],
