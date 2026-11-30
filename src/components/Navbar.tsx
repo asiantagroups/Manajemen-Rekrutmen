@@ -7,7 +7,7 @@ import BrandLogo from "./BrandLogo";
 
 type NavUser = { name: string; role: string } | null;
 
-export default function Navbar({ user }: { user: NavUser }) {
+export default function Navbar({ user, unread = 0 }: { user: NavUser; unread?: number }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const isEmployer = user?.role === "EMPLOYER";
@@ -21,11 +21,22 @@ export default function Navbar({ user }: { user: NavUser }) {
         { href: "/lowongan", label: "Cari Lowongan" },
         { href: "/perusahaan", label: "Perusahaan" },
         { href: "/lamaran", label: "Lamaran Saya" },
+        ...(user ? [{ href: "/profil", label: "Profil" }] : []),
       ];
   const active = (href: string) => (href === "/rekruter" ? path === href : path.startsWith(href));
 
   const right = user ? (
     <>
+      <Link href="/notifikasi" aria-label="Notifikasi" className="relative p-2 rounded-lg hover:bg-slate-100">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-slate-600">
+          <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+        </svg>
+        {unread > 0 && (
+          <span className="absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1 rounded-full bg-red-500 text-white text-[11px] font-bold grid place-items-center">
+            {unread > 9 ? "9+" : unread}
+          </span>
+        )}
+      </Link>
       <span className="text-slate-600">
         Hai, <span className="font-semibold text-slate-900">{user.name.split(" ")[0]}</span>
       </span>

@@ -14,12 +14,19 @@ Dibangun dengan **Next.js 15**, **TypeScript**, **Tailwind CSS**, **Prisma** + *
 - Simpan lowongan
 - Pantau status lamaran: Terkirim → Dilihat → Interview → Diterima / Ditolak
 - Tarik lamaran yang belum diproses
+- **Profil kandidat**: headline, skill, pengalaman, pendidikan, indikator kelengkapan profil
+- **Lamar cepat** memakai CV tersimpan di profil
+- **Notifikasi** saat lamaran dilihat, diundang interview, diterima/ditolak
+- Filter tanggal posting, halaman bernomor, bagikan lowongan ke WhatsApp / salin link
 
 **Perekrut**
 - Daftar sebagai perekrut (otomatis membuat profil perusahaan)
 - Dashboard: statistik lowongan & pelamar
 - Pasang lowongan, tutup/buka kembali lowongan
 - Lihat pelamar, baca surat lamaran, unduh CV, ubah status lamaran
+- **Pipeline kanban**: seret kartu pelamar antar tahap (Terkirim → Dilihat → Interview → Diterima/Ditolak)
+- **Detail pelamar**: profil lengkap kandidat, tombol WhatsApp/email, **catatan internal**, **jadwal interview** (kandidat otomatis diberi notifikasi)
+- Notifikasi saat ada pelamar baru
 - Edit profil perusahaan (tampil di halaman publik)
 
 **Keamanan CV**: file CV disimpan secara private (Vercel Blob di produksi, folder `storage/cv` di lokal) dan hanya bisa diunduh oleh pelamar sendiri atau perekrut dari perusahaan pemilik lowongan.
@@ -82,6 +89,6 @@ Saat build, migrasi database berjalan otomatis (`prisma migrate deploy`). Akun d
 Setiap `git push` ke `main` akan otomatis men-deploy ulang.
 
 ## Screenshot
-| Dashboard perekrut | Kelola pelamar | Lamaran kandidat |
+| Dashboard perekrut | Pipeline kanban | Detail pelamar |
 |---|---|---|
-| ![](docs/screenshots/dashboard.png) | ![](docs/screenshots/pelamar.png) | ![](docs/screenshots/lamaran.png) |
+| ![](docs/screenshots/dashboard.png) | ![](docs/screenshots/kanban.png) | ![](docs/screenshots/pelamar-detail.png) |

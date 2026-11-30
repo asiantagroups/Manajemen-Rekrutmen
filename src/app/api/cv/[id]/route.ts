@@ -2,6 +2,7 @@ import path from "path";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { readCv } from "@/lib/cv-storage";
+import { notify } from "@/lib/notify";
 
 const TYPES: Record<string, string> = {
   ".pdf": "application/pdf",
@@ -20,8 +21,10 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
 
   const file = await readCv(app.cvFile);
   if (!file) return new Response("File CV tidak ditemukan", { status: 404 });
-  if (user.role === "EMPLOYER" && app.status === "Terkirim")
+  if (user.role === "EMPLOYER" && app.status === "Terkirim") {
     await prisma.application.update({ where: { id: app.id }, data: { status: "Dilihat" } });
+    await notify(app.userId, `${app.job.title}: Dilihat`, "Lamaranmu sudah dilihat oleh perekrut.", "/lamaran");
+  }
   return new Response(new Uint8Array(file), {
     headers: {
       "Content-Type": TYPES[path.extname(app.cvName).toLowerCase()] ?? "application/octet-stream",

@@ -17,9 +17,60 @@ model User {
   phone        String?
   role         String        // "CANDIDATE" | "EMPLOYER"
   createdAt    DateTime      @default(now())
-  company      Company?
-  applications Application[]
-  savedJobs    SavedJob[]
+  // Profil kandidat
+  headline     String        @default("")
+  about        String        @default("")
+  location     String        @default("")
+  skills       String        @default("[]") // JSON array
+  cvFile       String?       // CV tersimpan untuk lamar cepat
+  cvName       String?
+  company       Company?
+  applications  Application[]
+  savedJobs     SavedJob[]
+  experiences   Experience[]
+  educations    Education[]
+  notifications Notification[]
+}
+
+model Experience {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  company     String
+  startDate   String   // "YYYY-MM"
+  endDate     String?  // null = masih bekerja
+  description String   @default("")
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Education {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  school    String
+  degree    String   // SMA/SMK, D3, S1, S2, ...
+  field     String   @default("")
+  startYear Int
+  endYear   Int?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  link      String   @default("")
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, read])
 }
 
 model Company {
@@ -79,6 +130,9 @@ model Application {
   cvName      String   // nama file asli
   coverLetter String   @default("")
   status      String   @default("Terkirim") // Terkirim | Dilihat | Interview | Diterima | Ditolak
+  note        String   @default("") // catatan internal perekrut (tidak terlihat kandidat)
+  interviewAt   DateTime?
+  interviewInfo String   @default("") // lokasi / link meeting
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 

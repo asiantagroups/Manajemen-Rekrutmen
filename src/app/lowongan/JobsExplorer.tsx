@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import SearchBar from "@/components/SearchBar";
 import JobCard from "@/components/JobCard";
@@ -21,6 +21,9 @@ export default function JobsExplorer({ jobs }: { jobs: JobView[] }) {
   const [lvls, setLvls] = useState<string[]>([]);
   const [minSalary, setMinSalary] = useState(0);
   const [sort, setSort] = useState<Sort>("terbaru");
+  const [posted, setPosted] = useState(0); // hari; 0 = kapan saja
+  const [page, setPage] = useState(1);
+  const PER_PAGE = 10;
   const [showFilter, setShowFilter] = useState(false);
 
   const results = useMemo(() => {
@@ -33,10 +36,15 @@ export default function JobsExplorer({ jobs }: { jobs: JobView[] }) {
       if (modes.length && !modes.includes(j.mode)) return false;
       if (lvls.length && !lvls.includes(j.level)) return false;
       if (minSalary && j.salaryMax < minSalary) return false;
+      if (posted && Date.now() - new Date(j.createdAt).getTime() > posted * 86_400_000) return false;
       return true;
     });
     return r.sort((a, b) => (sort === "gaji" ? b.salaryMax - a.salaryMax : b.createdAt.localeCompare(a.createdAt)));
-  }, [jobs, q, lokasi, cats, types, modes, lvls, minSalary, sort]);
+  }, [jobs, q, lokasi, cats, types, modes, lvls, minSalary, posted, sort]);
+
+  useEffect(() => setPage(1), [results]);
+  const pages = Math.max(1, Math.ceil(results.length / PER_PAGE));
+  const shown = results.slice((page - 1) * PER_PAGE, page * PER_PAGE);
 
   const reset = () => {
     setCats([]);
@@ -44,6 +52,7 @@ export default function JobsExplorer({ jobs }: { jobs: JobView[] }) {
     setModes([]);
     setLvls([]);
     setMinSalary(0);
+    setPosted(0);
   };
 
   const Group = ({ title, items, value, set }: { title: string; items: string[]; value: string[]; set: (v: string[]) => void }) => (
@@ -77,6 +86,17 @@ export default function JobsExplorer({ jobs }: { jobs: JobView[] }) {
           <Group title="Tipe Pekerjaan" items={jobTypes} value={types} set={setTypes} />
           <Group title="Sistem Kerja" items={workModes} value={modes} set={setModes} />
           <Group title="Level" items={levels} value={lvls} set={setLvls} />
+          <div className="py-4 border-b border-slate-100">
+            <h4 className="font-semibold text-sm mb-2">Tanggal diposting</h4>
+            <div className="space-y-1.5">
+              {[[0, "Kapan saja"], [1, "24 jam terakhir"], [7, "7 hari terakhir"], [30, "30 hari terakhir"]].map(([v, l]) => (
+                <label key={v} className="flex items-center gap-2 text-sm text-slate-600 cursor-pointer">
+                  <input type="radio" name="posted" checked={posted === v} onChange={() => setPosted(v as number)} className="accent-brand-600" />
+                  {l}
+                </label>
+              ))}
+            </div>
+          </div>
           <div className="py-4">
             <h4 className="font-semibold text-sm mb-2">Gaji minimum</h4>
             <select value={minSalary} onChange={(e) => setMinSalary(Number(e.target.value))} className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm">
@@ -105,13 +125,22 @@ export default function JobsExplorer({ jobs }: { jobs: JobView[] }) {
               </select>
             </div>
           </div>
-          {results.length ? (
+          {results.length ? (<>
             <div className="grid sm:grid-cols-2 gap-4">
-              {results.map((j) => (
+              {shown.map((j) => (
                 <JobCard key={j.id} job={j} />
               ))}
             </div>
-          ) : (
+            {pages > 1 && (
+              <nav className="mt-6 flex justify-center gap-1" aria-label="Halaman">
+                <button disabled={page === 1} onClick={() => { setPage(page - 1); window.scrollTo(0, 0); }} className="px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm disabled:opacity-40">‹</button>
+                {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
+                  <button key={n} onClick={() => { setPage(n); window.scrollTo(0, 0); }} className={`w-10 py-2 rounded-lg border text-sm ${n === page ? "bg-brand-600 border-brand-600 text-white" : "bg-white border-slate-200"}`}>{n}</button>
+                ))}
+                <button disabled={page === pages} onClick={() => { setPage(page + 1); window.scrollTo(0, 0); }} className="px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm disabled:opacity-40">›</button>
+              </nav>
+            )}
+          </>) : (
             <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
               <div className="text-4xl">🔍</div>
               <p className="mt-3 font-semibold">Belum ada lowongan yang cocok</p>

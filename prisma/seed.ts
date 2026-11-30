@@ -15,6 +15,7 @@ async function main() {
     if (process.env.SEED_DEMO !== "true") return console.log("Seed dilewati (SEED_DEMO bukan \"true\").");
     if ((await prisma.company.count()) > 0) return console.log("Seed dilewati (database sudah berisi data).");
   }
+  await prisma.notification.deleteMany();
   await prisma.savedJob.deleteMany();
   await prisma.application.deleteMany();
   await prisma.job.deleteMany();
@@ -27,7 +28,14 @@ async function main() {
     data: { name: "Rina Perekrut", email: "perekrut@demo.id", passwordHash, role: "EMPLOYER", phone: "081200000001" },
   });
   await prisma.user.create({
-    data: { name: "Budi Kandidat", email: "kandidat@demo.id", passwordHash, role: "CANDIDATE", phone: "081200000002" },
+    data: {
+      name: "Budi Kandidat", email: "kandidat@demo.id", passwordHash, role: "CANDIDATE", phone: "081200000002",
+      headline: "Frontend Developer · 2 tahun pengalaman", location: "Jakarta Selatan",
+      about: "Developer yang senang membangun antarmuka yang cepat dan mudah dipakai.",
+      skills: JSON.stringify(["React", "TypeScript", "Tailwind CSS", "Figma"]),
+      experiences: { create: [{ title: "Frontend Developer", company: "PT Contoh Digital", startDate: "2024-03", endDate: null, description: "Membangun dashboard internal dengan React." }] },
+      educations: { create: [{ school: "Universitas Indonesia", degree: "S1", field: "Ilmu Komputer", startYear: 2019, endYear: 2023 }] },
+    },
   });
 
   for (const c of companies) {

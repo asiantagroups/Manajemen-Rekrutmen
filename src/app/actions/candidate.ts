@@ -4,10 +4,9 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
-import { deleteCv, saveCv } from "@/lib/cv-storage";
-
-const MAX_CV = 5 * 1024 * 1024;
-const ALLOWED = { ".pdf": "application/pdf", ".doc": "application/msword", ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document" } as Record<string, string>;
+import { deleteCv, readCv, saveCv } from "@/lib/cv-storage";
+import { CV_TYPES as ALLOWED, MAX_CV } from "@/lib/cv-rules";
+import { notify } from "@/lib/notify";
 
 export type ApplyState = { error?: string; ok?: boolean } | undefined;
 
@@ -33,18 +32,37 @@ export async function applyToJob(_: ApplyState, fd: FormData): Promise<ApplyStat
   if (await prisma.application.findUnique({ where: { jobId_userId: { jobId, userId: user.id } } }))
     return { error: "Kamu sudah melamar lowongan ini" };
 
-  const cv = fd.get("cv");
-  if (!(cv instanceof File) || cv.size === 0) return { error: "CV wajib diunggah" };
-  if (cv.size > MAX_CV) return { error: "Ukuran CV maksimal 5MB" };
-  const ext = path.extname(cv.name).toLowerCase();
-  if (!ALLOWED[ext]) return { error: "Format CV harus PDF, DOC, atau DOCX" };
+  // CV: pakai CV tersimpan di profil (lamar cepat) atau unggah baru.
+  const profile = await prisma.user.findUnique({ where: { id: user.id }, select: { cvFile: true, cvName: true } });
+  let cvFile: string, cvName: string;
+  if (fd.get("useSavedCv") === "1" && profile?.cvFile && profile.cvName) {
+    const bytes = await readCv(profile.cvFile);
+    if (!bytes) return { error: "CV tersimpan tidak ditemukan. Silakan unggah ulang." };
+    const ext = path.extname(profile.cvName).toLowerCase();
+    cvFile = await saveCv(Buffer.from(bytes), ext, ALLOWED[ext] ?? "application/octet-stream");
+    cvName = profile.cvName;
+  } else {
+    const cv = fd.get("cv");
+    if (!(cv instanceof File) || cv.size === 0) return { error: "CV wajib diunggah" };
+    if (cv.size > MAX_CV) return { error: "Ukuran CV maksimal 5MB" };
+    const ext = path.extname(cv.name).toLowerCase();
+    if (!ALLOWED[ext]) return { error: "Format CV harus PDF, DOC, atau DOCX" };
+    const buf = Buffer.from(await cv.arrayBuffer());
+    cvFile = await saveCv(buf, ext, ALLOWED[ext]);
+    cvName = cv.name.slice(0, 200);
+    // CV pertama otomatis disimpan ke profil untuk lamar cepat berikutnya.
+    if (!profile?.cvFile) {
+      const profileKey = await saveCv(buf, ext, ALLOWED[ext]);
+      await prisma.user.update({ where: { id: user.id }, data: { cvFile: profileKey, cvName } });
+    }
+  }
 
-  const cvFile = await saveCv(Buffer.from(await cv.arrayBuffer()), ext, ALLOWED[ext]);
-
-  await prisma.application.create({
-    data: { ...data, jobId, userId: user.id, cvFile, cvName: cv.name.slice(0, 200) },
+  const app = await prisma.application.create({
+    data: { ...data, jobId, userId: user.id, cvFile, cvName },
+    include: { job: { include: { company: { select: { ownerId: true } } } } },
   });
   if (!user.phone) await prisma.user.update({ where: { id: user.id }, data: { phone: data.phone } });
+  await notify(app.job.company.ownerId, "Pelamar baru", `${data.name} melamar posisi ${app.job.title}.`, `/rekruter/pelamar/${app.id}`);
 
   revalidatePath(`/lowongan/${jobId}`);
   revalidatePath("/lamaran");

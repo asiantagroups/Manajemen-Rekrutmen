@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { getJobView, listJobs } from "@/lib/jobs";
 import ApplyPanel from "./ApplyPanel";
+import ShareButtons from "./ShareButtons";
 
 export const dynamic = "force-dynamic";
 
@@ -21,10 +22,11 @@ export default async function JobDetail({ params }: { params: Promise<{ id: stri
   if (!job) notFound();
   const company = job.company;
 
-  const [similar, application, saved] = await Promise.all([
+  const [similar, application, saved, profile] = await Promise.all([
     listJobs({ id: { not: job.id }, OR: [{ category: job.category }, { companyId: company.id }] }, 3),
     user ? prisma.application.findUnique({ where: { jobId_userId: { jobId: job.id, userId: user.id } } }) : null,
     user ? prisma.savedJob.findUnique({ where: { userId_jobId: { userId: user.id, jobId: job.id } } }) : null,
+    user ? prisma.user.findUnique({ where: { id: user.id }, select: { cvName: true } }) : null,
   ]);
 
   return (
@@ -103,7 +105,9 @@ export default async function JobDetail({ params }: { params: Promise<{ id: stri
             user={user ? { name: user.name, email: user.email, phone: user.phone ?? "", role: user.role } : null}
             applied={!!application}
             initiallySaved={!!saved}
+            savedCvName={profile?.cvName ?? null}
           />
+          <ShareButtons title={`${job.title} di ${company.name}`} path={`/lowongan/${job.id}`} />
           <div className="bg-white rounded-2xl border border-slate-200 p-5">
             <h3 className="font-semibold">Tentang perusahaan</h3>
             <p className="mt-2 text-sm text-slate-600 line-clamp-4">{company.about || "Belum ada deskripsi."}</p>

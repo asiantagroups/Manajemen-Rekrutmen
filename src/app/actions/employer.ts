@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { notify } from "@/lib/notify";
 import { applicationStatuses, categories, jobTypes, levels, locations, workModes } from "@/lib/data";
 
 export type JobFormState = { error?: string } | undefined;
@@ -71,9 +72,52 @@ export async function setApplicationStatus(applicationId: string, status: string
   if (!(applicationStatuses as readonly string[]).includes(status)) throw new Error("Status tidak valid");
   const app = await prisma.application.findUnique({ where: { id: applicationId }, include: { job: true } });
   if (!app || app.job.companyId !== user.company.id) throw new Error("Tidak diizinkan");
+  if (app.status === status) return;
   await prisma.application.update({ where: { id: applicationId }, data: { status } });
+  const msg: Record<string, string> = {
+    Dilihat: "Lamaranmu sudah dilihat oleh perekrut.",
+    Interview: "Selamat! Kamu diundang ke tahap interview.",
+    Diterima: "Selamat! Lamaranmu diterima. 🎉",
+    Ditolak: "Maaf, lamaranmu belum berhasil kali ini. Tetap semangat!",
+    Terkirim: "Status lamaranmu dikembalikan ke Terkirim.",
+  };
+  await notify(app.userId, `${app.job.title}: ${status}`, msg[status], "/lamaran");
+  revalidatePath(`/rekruter/lowongan/${app.jobId}`);
+  revalidatePath(`/rekruter/pelamar/${applicationId}`);
+  revalidatePath("/lamaran");
+}
+
+async function ownApplication(applicationId: string) {
+  const user = await requireEmployer();
+  const app = await prisma.application.findUnique({ where: { id: applicationId }, include: { job: true } });
+  if (!app || app.job.companyId !== user.company.id) throw new Error("Tidak diizinkan");
+  return app;
+}
+
+export async function saveNote(applicationId: string, note: string) {
+  await ownApplication(applicationId);
+  await prisma.application.update({ where: { id: applicationId }, data: { note: note.slice(0, 5000) } });
+  revalidatePath(`/rekruter/pelamar/${applicationId}`);
+}
+
+export type InterviewState = { error?: string; ok?: boolean } | undefined;
+
+export async function scheduleInterview(_: InterviewState, fd: FormData): Promise<InterviewState> {
+  const id = String(fd.get("applicationId") ?? "");
+  const app = await ownApplication(id);
+  const when = String(fd.get("interviewAt") ?? "");
+  const info = String(fd.get("interviewInfo") ?? "").trim().slice(0, 500);
+  // Input datetime-local tanpa zona waktu: diperlakukan sebagai WIB (UTC+7).
+  const date = new Date(`${when}:00+07:00`);
+  if (!when || isNaN(date.getTime())) return { error: "Tanggal & jam interview tidak valid" };
+  if (!info) return { error: "Isi lokasi atau link meeting" };
+  await prisma.application.update({ where: { id }, data: { interviewAt: date, interviewInfo: info, status: "Interview" } });
+  const label = date.toLocaleString("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "full", timeStyle: "short" });
+  await notify(app.userId, `Undangan interview: ${app.job.title}`, `${label} WIB · ${info}`, "/lamaran");
+  revalidatePath(`/rekruter/pelamar/${id}`);
   revalidatePath(`/rekruter/lowongan/${app.jobId}`);
   revalidatePath("/lamaran");
+  return { ok: true };
 }
 
 const companySchema = z.object({

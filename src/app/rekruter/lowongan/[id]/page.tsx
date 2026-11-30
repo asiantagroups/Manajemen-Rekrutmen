@@ -4,10 +4,11 @@ import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { applicationStatuses, formatDate } from "@/lib/data";
 import { JobStatusToggle, StatusSelect } from "./Controls";
+import Board from "./Board";
 
 export const metadata = { title: "Kelola Lowongan — HRD Recruitment" };
 
-export default async function ManageJob({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ status?: string }> }) {
+export default async function ManageJob({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ status?: string; tampilan?: string }> }) {
   const { id } = await params;
   const user = await requireUser("EMPLOYER", `/rekruter/lowongan/${id}`);
   const job = await prisma.job.findUnique({
@@ -16,7 +17,9 @@ export default async function ManageJob({ params, searchParams }: { params: Prom
   });
   if (!job || job.companyId !== user.company?.id) notFound();
 
-  const filter = (await searchParams).status;
+  const sp = await searchParams;
+  const filter = sp.status;
+  const view = sp.tampilan === "tabel" ? "tabel" : "kanban";
   const apps = filter ? job.applications.filter((a) => a.status === filter) : job.applications;
   const count = (s: string) => job.applications.filter((a) => a.status === s).length;
 
@@ -34,12 +37,27 @@ export default async function ManageJob({ params, searchParams }: { params: Prom
         </div>
       </div>
 
-      <div className="mt-6 flex flex-wrap gap-2 text-sm">
-        <Link href={`/rekruter/lowongan/${job.id}`} className={`px-3 py-1.5 rounded-full border ${!filter ? "bg-brand-600 text-white border-brand-600" : "bg-white border-slate-200"}`}>
+      <div className="mt-6 inline-flex rounded-xl border border-slate-200 bg-white p-1 text-sm font-medium">
+        <Link href="?tampilan=kanban" className={`px-4 py-1.5 rounded-lg ${view === "kanban" ? "bg-brand-600 text-white" : "text-slate-600"}`}>▦ Kanban</Link>
+        <Link href="?tampilan=tabel" className={`px-4 py-1.5 rounded-lg ${view === "tabel" ? "bg-brand-600 text-white" : "text-slate-600"}`}>☰ Tabel</Link>
+      </div>
+
+      {view === "kanban" ? (
+        <div className="mt-4">
+          <Board
+            cards={job.applications.map((a) => ({
+              id: a.id, name: a.name, status: a.status, createdAt: a.createdAt.toISOString(),
+              interviewAt: a.interviewAt?.toISOString() ?? null, hasNote: !!a.note,
+            }))}
+          />
+        </div>
+      ) : (<>
+      <div className="mt-4 flex flex-wrap gap-2 text-sm">
+        <Link href={`?tampilan=tabel`} className={`px-3 py-1.5 rounded-full border ${!filter ? "bg-brand-600 text-white border-brand-600" : "bg-white border-slate-200"}`}>
           Semua ({job.applications.length})
         </Link>
         {applicationStatuses.map((s) => (
-          <Link key={s} href={`?status=${s}`} className={`px-3 py-1.5 rounded-full border ${filter === s ? "bg-brand-600 text-white border-brand-600" : "bg-white border-slate-200"}`}>
+          <Link key={s} href={`?tampilan=tabel&status=${s}`} className={`px-3 py-1.5 rounded-full border ${filter === s ? "bg-brand-600 text-white border-brand-600" : "bg-white border-slate-200"}`}>
             {s} ({count(s)})
           </Link>
         ))}
@@ -63,7 +81,7 @@ export default async function ManageJob({ params, searchParams }: { params: Prom
             {apps.map((a) => (
               <tr key={a.id} className="border-t border-slate-100 align-top">
                 <td className="px-5 py-3">
-                  <div className="font-semibold">{a.name}</div>
+                  <Link href={`/rekruter/pelamar/${a.id}`} className="font-semibold hover:text-brand-600">{a.name}</Link>
                   {a.coverLetter && (
                     <details className="mt-1 text-xs text-slate-500 max-w-xs">
                       <summary className="cursor-pointer text-brand-600">Surat lamaran</summary>
@@ -85,6 +103,7 @@ export default async function ManageJob({ params, searchParams }: { params: Prom
           </tbody>
         </table>
       </div>
+      </>)}
     </div>
   );
 }

@@ -81,3 +81,19 @@ export function formatDate(d: string | Date) {
 export function slugify(s: string) {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 40);
 }
+
+export function timeAgo(d: string | Date) {
+  const s = Math.floor((Date.now() - new Date(d).getTime()) / 1000);
+  if (s < 60) return "Baru saja";
+  if (s < 3600) return `${Math.floor(s / 60)} menit lalu`;
+  if (s < 86400) return `${Math.floor(s / 3600)} jam lalu`;
+  return postedLabel(d);
+}
+
+export function monthLabel(ym: string | null) {
+  if (!ym) return "Sekarang";
+  const [y, m] = ym.split("-").map(Number);
+  return new Date(y, m - 1, 1).toLocaleDateString("id-ID", { month: "short", year: "numeric" });
+}
+
+export const degrees = ["SMA/SMK", "D3", "D4", "S1", "S2", "S3", "Lainnya"];
